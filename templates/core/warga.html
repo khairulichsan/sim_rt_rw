@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Warga RT 05</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <style>
+        body { background-color: #f0f2f5; padding-bottom: 90px; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+        
+        /* 1. HERO SECTION */
+        .hero-section {
+            background: linear-gradient(135deg, #0d6efd, #0043a8);
+            color: white; padding: 25px 20px 80px 20px;
+            border-bottom-left-radius: 30px; border-bottom-right-radius: 30px;
+            position: relative; box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+        }
+        .kas-card {
+            background: rgba(255, 255, 255, 0.15); border-radius: 16px;
+            padding: 20px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);
+            margin-top: 20px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* 2. STATISTIK */
+        .stats-container { margin-top: -50px; padding: 0 15px; }
+        .stat-card {
+            background: white; border-radius: 16px; padding: 15px 10px; text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); height: 100%; position: relative;
+            overflow: hidden; transition: transform 0.2s;
+        }
+        .stat-card:active { transform: scale(0.95); }
+        .stat-card::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 4px;
+        }
+        .stat-icon { font-size: 1.8rem; margin-bottom: 5px; }
+        .stat-number { font-weight: 800; color: #333; font-size: 1.3rem; line-height: 1; margin-bottom: 3px; }
+        .stat-label { font-size: 0.7rem; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Warna Border Bawah Statistik */
+        .stat-blue::after { background: #0d6efd; }
+        .stat-yellow::after { background: #ffc107; }
+        .stat-gray::after { background: #6c757d; }
+
+        /* 3. LAYANAN MANDIRI */
+        .service-btn {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: white; border-radius: 16px; padding: 20px 10px; width: 100%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04); text-decoration: none; color: #333;
+            transition: 0.2s; height: 110px; border: 1px solid #f8f9fa;
+        }
+        .service-btn:active { background-color: #e9ecef; transform: scale(0.95); }
+        .service-icon-box {
+            width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 10px; color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        /* 4. AGENDA & BERITA */
+        .section-title { font-weight: 700; color: #495057; font-size: 1rem; margin-bottom: 15px; display: flex; align-items: center; }
+        .section-title i { margin-right: 8px; color: #0d6efd; font-size: 1.2rem; }
+
+        .agenda-card {
+            background: white; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: flex; align-items: stretch;
+            margin-bottom: 15px; border: 1px solid #f0f0f0;
+        }
+        .date-box {
+            background: #e7f1ff; padding: 15px; text-align: center; min-width: 85px;
+            display: flex; flex-direction: column; justify-content: center; color: #0d6efd;
+        }
+        
+        .news-item {
+            display: flex; background: white; padding: 12px; border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03); margin-bottom: 12px; text-decoration: none; color: inherit;
+            align-items: center; border: 1px solid #f8f9fa; transition: transform 0.2s;
+        }
+        .news-item:active { transform: scale(0.98); background: #f8f9fa; }
+        .news-thumb {
+            width: 70px; height: 70px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background-color: #eee;
+        }
+
+        /* 5. BOTTOM NAVIGATION */
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; background: white; z-index: 1000;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.05); padding: 12px 0 15px 0;
+            display: flex; justify-content: space-around; align-items: flex-end;
+            border-top-left-radius: 20px; border-top-right-radius: 20px;
+        }
+        .nav-item { text-align: center; color: #adb5bd; font-size: 0.7rem; text-decoration: none; width: 20%; }
+        .nav-item.active { color: #0d6efd; font-weight: 700; }
+        .nav-item i { font-size: 1.5rem; display: block; margin-bottom: 2px; transition: 0.2s; }
+        .nav-item.active i { transform: translateY(-2px); }
+        
+        /* Modal Custom */
+        .modal-content { border-radius: 20px; border: none; overflow: hidden; }
+        .modal-header { padding: 15px 20px; border-bottom: none; }
+        .form-control, .form-select { border-radius: 10px; padding: 12px; background-color: #f8f9fa; border: 1px solid #eee; }
+        .form-control:focus { background-color: white; border-color: #0d6efd; box-shadow: none; }
+    </style>
+</head>
+<body>
+
+    {% if messages %}
+    <div class="fixed-top px-3 mt-3" style="z-index: 2000;">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0 rounded-4" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                <small class="fw-bold">{{ message }}</small>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="hero-section">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <div class="d-flex align-items-center">
+                <img src="https://cdn-icons-png.flaticon.com/512/9408/9408175.png" width="45" class="bg-white rounded-circle p-1 me-2 shadow-sm">
+                <div>
+                    <h5 class="fw-bold m-0" style="text-shadow: 0 2px 4px rgba(0,0,0,0.1);">RT 05 / RW 01</h5>
+                    <small class="opacity-75">Kelurahan Digital</small>
+                </div>
+            </div>
+            <a href="{% url 'login' %}" class="btn btn-light btn-sm rounded-pill text-primary fw-bold px-3 shadow-sm">
+                <i class="bi bi-person-fill-lock me-1"></i> Pengurus
+            </a>
+        </div>
+
+        <div class="kas-card">
+            <div>
+                <small class="d-block text-white-50 fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Saldo Kas RT</small>
+                <h2 class="fw-bold m-0 mt-1">Rp {{ saldo_kas }}</h2>
+            </div>
+            <div class="bg-white bg-opacity-25 rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                <i class="bi bi-wallet2 fs-4 text-white"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="container stats-container">
+        <div class="row g-3">
+            <div class="col-4">
+                <div class="stat-card stat-blue">
+                    <div class="stat-icon text-primary"><i class="bi bi-people-fill"></i></div>
+                    <div class="stat-number">{{ total_warga }}</div>
+                    <div class="stat-label">Total Warga</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="stat-card stat-yellow">
+                    <div class="stat-icon text-warning"><i class="bi bi-emoji-smile-fill"></i></div>
+                    <div class="stat-number">{{ total_anak }}</div>
+                    <div class="stat-label">Anak-Anak</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="stat-card stat-gray">
+                    <div class="stat-icon text-secondary"><i class="bi bi-eyeglasses"></i></div>
+                    <div class="stat-number">{{ total_lansia }}</div>
+                    <div class="stat-label">Lansia</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-2 mt-2">
+            <div class="col-6">
+                <div class="bg-white rounded-4 p-2 text-center shadow-sm border border-light">
+                    <small class="fw-bold text-muted"><i class="bi bi-gender-male text-primary"></i> Pria: <span class="text-dark">{{ total_laki }}</span></small>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="bg-white rounded-4 p-2 text-center shadow-sm border border-light">
+                    <small class="fw-bold text-muted"><i class="bi bi-gender-female text-danger"></i> Wanita: <span class="text-dark">{{ total_perempuan }}</span></small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4 pt-2">
+        <div class="section-title">
+            <i class="bi bi-grid-fill"></i> Layanan Mandiri
+        </div>
+        <div class="row g-3">
+            <div class="col-4">
+                <a href="#" class="service-btn" data-bs-toggle="modal" data-bs-target="#modalSurat">
+                    <div class="service-icon-box bg-primary bg-gradient">
+                        <i class="bi bi-envelope-paper-fill"></i>
+                    </div>
+                    <span class="small fw-bold text-center lh-sm" style="font-size: 0.75rem;">Request<br>Surat</span>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="#" class="service-btn" data-bs-toggle="modal" data-bs-target="#modalTamu">
+                    <div class="service-icon-box bg-success bg-gradient">
+                        <i class="bi bi-person-vcard-fill"></i>
+                    </div>
+                    <span class="small fw-bold text-center lh-sm" style="font-size: 0.75rem;">Lapor<br>Tamu</span>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="#" class="service-btn" data-bs-toggle="modal" data-bs-target="#modalAduan">
+                    <div class="service-icon-box bg-danger bg-gradient">
+                        <i class="bi bi-megaphone-fill"></i>
+                    </div>
+                    <span class="small fw-bold text-center lh-sm" style="font-size: 0.75rem;">Lapor<br>Aduan</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4 mb-3">
+        <div class="section-title">
+            <i class="bi bi-calendar-event-fill text-warning"></i> Info & Agenda
+        </div>
+
+        {% if agenda_terdekat %}
+        <div class="agenda-card">
+            <div class="date-box">
+                <span class="h3 fw-bold m-0">{{ agenda_terdekat.tanggal|date:"d" }}</span>
+                <span class="small fw-bold text-uppercase">{{ agenda_terdekat.tanggal|date:"M" }}</span>
+            </div>
+            <div class="p-3 w-100">
+                <span class="badge bg-warning text-dark mb-1" style="font-size: 0.6rem;">AGENDA TERDEKAT</span>
+                <h6 class="fw-bold text-dark mb-1">{{ agenda_terdekat.nama_acara }}</h6>
+                <div class="small text-muted d-flex align-items-center">
+                    <i class="bi bi-clock me-1"></i> {{ agenda_terdekat.tanggal|time:"H:i" }} WIB
+                    <span class="mx-2">•</span>
+                    <i class="bi bi-geo-alt me-1"></i> {{ agenda_terdekat.lokasi }}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-light text-center border-0 small text-muted py-3 rounded-4 mb-3">
+            <i class="bi bi-calendar-x d-block fs-4 mb-1 opacity-50"></i>
+            Tidak ada agenda kegiatan terdekat.
+        </div>
+        {% endif %}
+
+        <h6 class="fw-bold text-secondary mt-4 mb-3 ps-1 small text-uppercase">Kabar Terbaru</h6>
+        
+        {% for berita in berita_page %}
+<a href="{% url 'detail_berita' berita.slug %}" class="news-card">
+    
+    {% if berita.gambar_utama %}
+        <img src="{{ berita.gambar_utama.url }}" class="news-img">
+    {% else %}
+        <div class="news-img d-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning">
+            <i class="bi bi-bell-fill fs-3"></i>
+        </div>
+    {% endif %}
+
+    <div class="ps-2 pt-1 w-100">
+        <span class="badge {% if berita.kategori == 'Pengumuman' %}bg-warning text-dark{% else %}bg-light text-primary{% endif %} border mb-1" style="font-size: 0.6rem;">
+            {{ berita.kategori }}
+        </span>
+        
+        <h6 class="fw-bold text-dark mb-1" style="font-size: 0.9rem; line-height: 1.3;">{{ berita.judul|truncatechars:50 }}</h6>
+        <p class="text-secondary small m-0" style="font-size: 0.75rem; line-height: 1.2;">
+            {{ berita.konten|truncatechars:60 }}
+        </p>
+        <small class="text-muted" style="font-size: 0.65rem;">
+            {{ berita.tanggal_posting|timesince }} yang lalu
+        </small>
+    </div>
+</a>
+        {% empty %}
+        <div class="text-center py-4 text-muted small">Belum ada berita yang dipublikasikan.</div>
+        {% endfor %}
+    </div>
+
+    <div class="container mt-3">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold m-0 text-secondary"><i class="bi bi-chat-square-quote-fill me-2 text-danger"></i>Suara Warga</h6>
+            <span class="badge bg-light text-secondary">Terbaru</span>
+        </div>
+        <div class="card-body bg-light p-0">
+            {% if list_aduan_public %}
+                <div class="list-group list-group-flush">
+                    {% for aduan in list_aduan_public %}
+                    <div class="list-group-item bg-transparent p-3">
+                        <div class="d-flex justify-content-between">
+                            <small class="fw-bold text-dark">{{ aduan.pelapor }}</small>
+                            <small class="text-muted" style="font-size: 0.65rem;">{{ aduan.tanggal_lapor|date:"d M" }}</small>
+                        </div>
+                        <p class="small text-secondary mb-2 fst-italic">"{{ aduan.isi_aduan|truncatechars:80 }}"</p>
+                        
+                        {% if aduan.tanggapan_rt %}
+                        <div class="bg-white p-2 rounded-3 border border-success border-opacity-25 ms-3">
+                            <small class="d-block fw-bold text-success" style="font-size: 0.7rem;">
+                                <i class="bi bi-check-circle-fill me-1"></i> Respon RT:
+                            </small>
+                            <small class="text-dark">{{ aduan.tanggapan_rt }}</small>
+                        </div>
+                        {% else %}
+                            <span class="badge bg-secondary opacity-50" style="font-size: 0.6rem;">Menunggu Respon</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4 text-muted small">Belum ada aduan publik.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+    <div class="modal fade" id="modalSurat" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-envelope-paper-fill me-2"></i>Buat Surat Pengantar</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body bg-light">
+                    <form action="{% url 'tambah_surat_warga' %}" method="POST"> {% csrf_token %}
+                        <div class="bg-white p-3 rounded-4 shadow-sm border border-light">
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted mb-1">Nama Lengkap</label>
+                                <input type="text" name="nama_pemohon" class="form-control" placeholder="Sesuai KTP" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted mb-1">Jenis Surat</label>
+                                <select name="jenis_surat" class="form-select">
+                                    <option>Surat Pengantar KTP</option>
+                                    <option>Surat Pengantar KK</option>
+                                    <option>Surat Keterangan Domisili</option>
+                                    <option>Surat Keterangan Tidak Mampu</option>
+                                    <option>Surat Pengantar Nikah (N1-N4)</option>
+                                    <option>Lainnya</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="small fw-bold text-muted mb-1">Keperluan</label>
+                                <textarea name="keperluan" class="form-control" rows="3" placeholder="Jelaskan keperluan surat..." required></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mt-3 py-2 fw-bold rounded-pill shadow-sm">Kirim Permohonan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalTamu" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-person-vcard-fill me-2"></i>Lapor Tamu 1x24 Jam</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body bg-light">
+                    <form action="{% url 'lapor_tamu_warga' %}" method="POST" enctype="multipart/form-data"> {% csrf_token %}
+                        <div class="bg-white p-3 rounded-4 shadow-sm border border-light">
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted mb-1">Nama Tamu</label>
+                                <input type="text" name="nama_tamu" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted mb-1">Tuan Rumah (Warga)</label>
+                                <input type="text" name="tuan_rumah" class="form-control" required>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="small fw-bold text-muted mb-1">Datang</label>
+                                    <input type="date" name="tgl_datang" class="form-control" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="small fw-bold text-muted mb-1">Pulang</label>
+                                    <input type="date" name="tgl_pulang" class="form-control">
+                                </div>
+                            </div>
+                            <div class="mb-1">
+                                <label class="small fw-bold text-muted mb-1">Foto KTP Tamu</label>
+                                <input type="file" name="foto_ktp" class="form-control" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 mt-3 py-2 fw-bold rounded-pill shadow-sm">Lapor Tamu</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalAduan" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-megaphone-fill me-2"></i>Lapor Masalah / Aduan</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body bg-light">
+                    <form method="POST" enctype="multipart/form-data"> {% csrf_token %}
+                        <div class="alert alert-warning small py-2 mb-3 border-0 shadow-sm rounded-3">
+                            <i class="bi bi-shield-lock-fill me-1"></i> Identitas pelapor dijaga kerahasiaannya.
+                        </div>
+                        <div class="bg-white p-3 rounded-4 shadow-sm border border-light">
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted mb-1">Nama Anda (Opsional)</label>
+                                {{ form_aduan.pelapor }}
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted mb-1">Judul Masalah</label>
+                                {{ form_aduan.judul }}
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted mb-1">Kategori</label>
+                                {{ form_aduan.kategori }}
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted mb-1">Detail Kejadian</label>
+                                {{ form_aduan.isi_aduan }}
+                            </div>
+                            <div class="mb-1">
+                                <label class="small fw-bold text-muted mb-1">Foto Bukti</label>
+                                {{ form_aduan.foto_bukti }}
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 mt-3 py-2 fw-bold rounded-pill shadow-sm">Kirim Laporan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3 overflow-hidden" style="border-radius: 16px;">
+    <div class="card-header border-0 py-3 d-flex justify-content-between align-items-center" style="background: #212529; color: white;">
+        <div class="d-flex align-items-center">
+            <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
+                <i class="bi bi-flashlight-fill"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold m-0">Ronda Malam Ini</h6>
+                <small class="text-white-50" style="font-size: 0.7rem;">{{ jadwal_ronda.tanggal|date:"d F Y" }}</small>
+            </div>
+        </div>
+        {% if jadwal_ronda %}
+            <span class="badge bg-success bg-opacity-25 text-success border border-success">Aktif</span>
+        {% else %}
+            <span class="badge bg-secondary">Off</span>
+        {% endif %}
+    </div>
+
+    <div class="card-body bg-white">
+        {% if jadwal_ronda %}
+            <div class="row g-2">
+                {% for petugas in jadwal_ronda.petugas.all %}
+                <div class="col-6"> <div class="d-flex align-items-center p-2 border rounded-3 h-100">
+                        
+                        <div class="w-100 overflow-hidden">
+                            <div class="fw-bold text-dark text-truncate" style="font-size: 0.8rem;">{{ petugas.nama_lengkap|truncatechars:10 }}</div>
+                            
+                            {% if petugas.no_hp %}
+                                <a href="tel:{{ petugas.no_hp }}" class="text-decoration-none badge bg-success text-white mt-1">
+                                    <i class="bi bi-telephone-fill me-1"></i> Panggil
+                                </a>
+                            {% else %}
+                                <span class="badge bg-light text-muted mt-1 border">-</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-3 text-center">
+                <small class="text-muted fst-italic" style="font-size: 0.7rem;">
+                    <i class="bi bi-shield-check me-1"></i>Hubungi petugas jika ada keadaan darurat.
+                </small>
+            </div>
+
+        {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-moon-stars fs-3 d-block mb-2 opacity-50"></i>
+                <small>Tidak ada jadwal ronda malam ini.</small>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
